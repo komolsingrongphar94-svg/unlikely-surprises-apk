@@ -1,5 +1,6 @@
 
-name: Build UNLIKELY SURPRISES APK
+
+name: Build KOMOL SURPRISE APK
 
 on:
   workflow_dispatch:
@@ -10,9 +11,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v
+        uses: actions/checkout@v4
 
-        
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
@@ -24,7 +26,7 @@ jobs:
 
       - name: Create Android project
         run: |
-          mkdir -p app/src/main/java/com/unlikely/surprises
+          mkdir -p app/src/main/java/com/komol/surprise
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -40,21 +42,27 @@ jobs:
                   mavenCentral()
               }
           }
-          rootProject.name = "UnlikelySurprises"
+          rootProject.name = "KomolSurprise"
           include ':app'
           EOF
 
-          echo "plugins { id 'com.android.application' version '8.6.1' apply false }" > build.gradle
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.6.1' apply false
+          }
+          EOF
 
           cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
           }
+
           android {
-              namespace 'com.unlikely.surprises'
+              namespace 'com.komol.surprise'
               compileSdk 35
+
               defaultConfig {
-                  applicationId 'com.unlikely.surprises'
+                  applicationId 'com.komol.surprise'
                   minSdk 23
                   targetSdk 35
                   versionCode 1
@@ -66,23 +74,28 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
+
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
-                  android:label="UNLIKELY SURPRISES">
+                  android:label="KOMOL SURPRISE">
+
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
+
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
+
                   </activity>
               </application>
           </manifest>
           EOF
 
-          cat > app/src/main/java/com/unlikely/surprises/MainActivity.java <<'EOF'
-          package com.unlikely.surprises;
+          cat > app/src/main/java/com/komol/surprise/MainActivity.java <<'EOF'
+          package com.komol.surprise;
+
           import android.app.Activity;
           import android.os.Bundle;
           import android.webkit.WebView;
@@ -94,14 +107,18 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+
                   WebView web = new WebView(this);
                   setContentView(web);
+
                   WebSettings settings = web.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
+
                   web.setWebViewClient(new WebViewClient());
                   web.setWebChromeClient(new WebChromeClient());
-                  web.loadUrl("https://stalwart-fenglisu-9647ca.netlify.app/");
+
+                  web.loadUrl("https://courageous-lebkuchen-1318bf.netlify.app/");
               }
           }
           EOF
@@ -109,7 +126,8 @@ jobs:
       - name: Build APK
         run: gradle assembleDebug
 
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: UNLIKELY-SURPRISES-APK
+          name: KOMOL-SURPRISE-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-          
